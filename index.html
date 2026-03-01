@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>harun Football Hub</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>⚽ harun Football Hub</h1>
+
+<nav>
+    <a href="index.html">Home</a> |
+    <a href="signup.html">Sign Up</a> |
+    <a href="contact.html">Contact Us</a>
+</nav>
+
+<h2>🔥 Latest Matches</h2>
+<div id="matches">Loading matches...</div>
+
+<script>
+fetch("https://www.thesportsdb.com/api/v1/json/3/eventspastleague.php?id=4328")
+.then(response => response.json())
+.then(data => {
+    let matchesDiv = document.getElementById("matches");
+    matchesDiv.innerHTML = "";
+
+    for (let i = 0; i < 5; i++) {
+        let match = data.events[i];
+
+        let homeGoals = match.strHomeGoalDetails ? match.strHomeGoalDetails.split(";")[0] : "Unknown";
+        let awayGoals = match.strAwayGoalDetails ? match.strAwayGoalDetails.split(";")[0] : "Unknown";
+        let mvp = homeGoals !== "Unknown" ? homeGoals : awayGoals;
+
+        let matchDiv = document.createElement("div");
+        matchDiv.className = "match";
+        matchDiv.innerHTML = `
+            <strong>${match.strHomeTeam} ${match.intHomeScore} - ${match.intAwayScore} ${match.strAwayTeam}</strong><br>
+            Date: ${match.dateEvent}<br>
+            MVP: ${mvp}<br>
+            Venue: ${match.strVenue || "Unknown"}
+        `;
+        matchesDiv.appendChild(matchDiv);
+    }
+})
+.catch(error => {
+    document.getElementById("matches").innerText = "Error loading matches";
+    console.error(error);
+});
+</script>
+
+</body>
+</html>
